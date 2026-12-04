@@ -77,17 +77,17 @@ When data is retrieved/updated (via a one-time response or reactive stream like 
 
 ## Dependencies
 
-Here is a quick verification of each point against your Swift code:
+Dependencies between items from layers:
 - **View keeps reference to ViewModel:** 
 	- `BlogListView` holds `@State var viewModel: BlogListViewModel` to read the state and trigger actions.
 - **ViewModel keeps reference to UI State and Use Case:** 
 	- `BlogListViewModel` holds `var state: BlogListState` and `private let fetchPostsUseCase: FetchBlogPostsUseCase`.
+- **Use Case keeps reference to Repository Interface:** 
+	- `DefaultFetchBlogPostsUseCase` holds `private let repository: BlogRepository` (the protocol, never the concrete class).
 - **Repository Implementation returns Entity:** 
 	- `RemoteBlogRepository` fetches raw `BlogPostDTO` objects and maps them via `.toDomain()` before returning `[BlogPost]`.
 - **Repository Interface returns Entity:** 
 	- `protocol BlogRepository` declares `func fetchPosts() async throws -> [BlogPost]` (`BlogPost` is the Domain Entity).
-- **Use Case keeps reference to Repository Interface:** 
-	- `DefaultFetchBlogPostsUseCase` holds `private let repository: BlogRepository` (the protocol, never the concrete class).
 
 ## Example
 
