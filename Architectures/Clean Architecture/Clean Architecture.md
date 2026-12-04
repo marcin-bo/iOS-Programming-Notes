@@ -6,7 +6,9 @@
     2. [Data Flow in Clean Architecture](#data_flow)
 	    1. [Scenario 1: Presentation Layer → Domain Layer → Data Layer (Write / Request - User Action)](#data_flow_1)
 	    2. [Scenario 2: Data Layer → Presentation Layer (Read / Response - State Update)](#data_flow_2)
-2. Layers
+	3. [Dependencies Between Layers](#dependencies_layers)
+	4. [Example](#example)
+2. [Layers](#layers)
     1. [Presentation Layer (User Interface)](#)
     2. [Domain Layer (Business Logic)](#layer2)
     3. [Data Layer (Data Access)](#layer3)
@@ -75,7 +77,7 @@ When data is retrieved/updated (via a one-time response or reactive stream like 
 	1. **State Holder** (Presentation Layer): Maps the Domain Entity into a UI State (e.g., Loading, Success, Error) formatted specifically for display.
 	2. **UI (View)**: Observes the state changes and re-renders the screen.
 
-## Dependencies
+## Dependencies Between Layers <a name="dependencies_layers"></a>
 
 Dependencies between items from layers:
 - **View keeps reference to ViewModel:** 
@@ -89,7 +91,7 @@ Dependencies between items from layers:
 - **Repository Interface returns Entity:** 
 	- `protocol BlogRepository` declares `func fetchPosts() async throws -> [BlogPost]` (`BlogPost` is the Domain Entity).
 
-## Example
+## Example <a name="example"></a>
 
 ```swift
 import Foundation
@@ -248,7 +250,7 @@ struct BlogApp: App {
 }
 ```
 
-
+# Layers <a name="layers"></a>
 ## Domain Layer (Business Logic) <a name="layer2"></a>
 
 ### Responsibility
