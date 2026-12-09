@@ -61,18 +61,29 @@ serialQueue.async { // Block 1 (async)
 }
 ```
 
-#### Example: Calling `sync` On The Main Queue
+#### Example: Calling `DispatchQueue.main.sync` On The Main Queue
 
 ```swift
 class ViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        // The Main 
         DispatchQueue.main.sync { /* */ } // Deadlock and crash.
     }
 }
 ```
+
+Why?
+1. **Main Queue is serial:** 
+	- `DispatchQueue.main` runs tasks strictly one at a time in First-In, First-Out (FIFO) order. 
+	- It cannot start a new task until the currently running task completely finishes.
+2. **`.sync` blocks the current execution:** 
+	- Calling `.sync` tells the current task to stop, wait for the newly submitted block to finish, and only resume afterward.
+3. Deadlock:
+	- The current task on the main queue is paused, waiting for your `DispatchQueue.main.sync` block to complete.
+    - Your `DispatchQueue.main.sync` block is sitting at the back of the main queue, waiting for the current task to complete before it can even start.
+
+Because neither can ever move forward, Grand Central Dispatch (GCD) detects this permanent freeze and intentionally crashes the app
 
 ## How To Prevent From Getting a Deadlock? <a name="deadlock_how_to_prevent"></a>
 
