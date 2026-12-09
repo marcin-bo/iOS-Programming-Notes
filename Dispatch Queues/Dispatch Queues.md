@@ -13,6 +13,44 @@
 1. [References](#references)
 
 
+# TLDR - Types of Dispatch Queues
+
+```swift
+// -- 1. Main Queue (serial) --
+DispatchQueue.main.async { /* Main thread */ }
+
+// -- 2. Global Queue (concurrent) --
+DispatchQueue.global().async { }
+
+DispatchQueue.global(qos: .userInteractive).async { }
+
+// -- 3. Custom Queues (serial or concurrent) -- 
+// Custom Queue (serial)
+let serialQueue = DispatchQueue(label: "serialQueue")
+serialQueue.async { /* ... */ }
+
+// Custom Queue (concurrent)
+let concurrentQueue = DispatchQueue(label: "concurrentQueue", attributes: .concurrent)
+concurrentQueue.async { /* ... */ }
+```
+
+# TLDR - Dispatch Queues and Main Thread
+
+```swift
+// -- 1. Main Queue --
+DispatchQueue.main.async { /* Main thread */ }
+
+// -- 2. Global Queue --
+// Code called from Main Thread
+// Main thread is forced to wait, so GCD runs the work directly on it to save resources
+DispatchQueue.global().sync { /* Main thread */ }
+
+// -- 3. Custom Queue --
+// When explicitly point its target to the main queue
+let customQueue = DispatchQueue(label: "customQueue", target: .main)
+customQueue.async { /* Main thread */ }
+```
+
 # The Main Queue <a name="dispatch_main_queue"></a>
 
 - System provided.
@@ -20,7 +58,11 @@
 - Use the Main Thread.
 - UI is tied to the Main Thread, UI related operations must be performed on the Main Queue.
     - Why? To ensure thread safety and proper synchronization.
-- Note: Main Queue is bound to Main Thread. Main Thread is NOT bound to Main Queue.
+- Note: 
+	- Main Queue **is bound** to Main Thread. 
+	- Main Thread **is NOT bound** to Main Queue.
+		- The main thread is not reserved _exclusively_ for tasks coming from `DispatchQueue.main`
+		- Other queues can temporarily use the main thread to run their tasks
 
 ```swift
 DispatchQueue.main.async {
@@ -50,6 +92,10 @@ DispatchQueue.main.async {
 DispatchQueue.global().async { }
 
 DispatchQueue.global(qos: .userInteractive).async { }
+
+// Code called from Main Thread
+// Main thread is forced to wait, so GCD runs the work directly on it to save resources
+DispatchQueue.global().sync { /* Main Thread */ }
 ```
     
 # Custom Queues <a name="custom_queues"></a>
@@ -85,7 +131,6 @@ concurrentQueue.activate()
 ```
 
 ```swift
-
 // Serial queue
 let serialQueue = DispatchQueue(label: "serialQueue")
 serialQueue.async { /* ... */ }
