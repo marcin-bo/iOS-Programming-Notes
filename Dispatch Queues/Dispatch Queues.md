@@ -65,8 +65,41 @@ customQueue.async { /* Main thread */ }
 		- Other queues can temporarily use the main thread to run their tasks
 
 ```swift
-DispatchQueue.main.async {
-    // Execute async on main thread
+DispatchQueue.main.async { /* Main thread */ }
+```
+
+**Note:**
+Never call `DispatchQueue.main.sync` on Main Thread - it causes a deadlock.
+
+```swift
+class ViewController: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        DispatchQueue.main.sync { /* */ } // Deadlock and crash.
+    }
+}
+```
+
+`DispatchQueue.main.sync` only makes sense:
+- When you are on a background queue 
+- And must pause that background work to immediately read a value or state from the main thread before continuing.
+
+**Example: Reading a UI Property from a Background Thread**  
+- If a background task needs e.g. UIKit properties values mid-calculation, it can pause to grab it.
+- UIKit properties (like a `UIView`'s frame, a `UILabel`'s text) must only be read on the main thread.
+
+```swift
+DispatchQueue.global().async {
+    // Doing heavy background work...
+
+    // Pause background thread to safely read UI state
+    let currentText = DispatchQueue.main.sync {
+        return self.titleLabel.text
+    }
+
+    // Continue background work using currentText
+    self.process(text: currentText)
 }
 ```
 
