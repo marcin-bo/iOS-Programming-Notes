@@ -214,20 +214,20 @@ import PlaygroundSupport
 PlaygroundPage.current.needsIndefiniteExecution = true
 
 var value: Int = 20
-let serialQueue = DispatchQueue(label: "com.queue.Serial")
+let serialQueue = DispatchQueue(label: "serial")
 
 func doAsyncTaskInSerialQueue() {
-        for i in 1...3 {
-            serialQueue.async {
-            if Thread.isMainThread{
-                print("task running in main thread")
-            } else {
-                print("task running in other thread")
-            }
-            let imageURL = URL(string: "https://upload.wikimedia.org/wikipedia/commons/0/07/Huge_ball_at_Vilnius_center.jpg")!
-            let _ = try! Data(contentsOf: imageURL)
-            print("\(i) finished downloading")
-        }
+	for i in 1...3 {
+		serialQueue.async {
+			if Thread.isMainThread{
+				print("task running in main thread")
+			} else {
+				print("task running in other thread")
+			}
+			let imageURL = URL(string: "https://upload.wikimedia.org/wikipedia/commons/0/07/Huge_ball_at_Vilnius_center.jpg")!
+			let _ = try! Data(contentsOf: imageURL)
+			print("\(i) finished downloading")
+		}
     }
 }
 
@@ -268,20 +268,20 @@ import PlaygroundSupport
 PlaygroundPage.current.needsIndefiniteExecution = true
 
 var value: Int = 20
-let serialQueue = DispatchQueue(label: "com.queue.Serial")
+let serialQueue = DispatchQueue(label: "serial")
 
 func doSyncTaskInSerialQueue() {
-        for i in 1...3 {
-            serialQueue.sync {
-            if Thread.isMainThread{
-                print("task running in main thread")
-            } else {
-                print("task running in other thread")
-            }
-            let imageURL = URL(string: "https://upload.wikimedia.org/wikipedia/commons/0/07/Huge_ball_at_Vilnius_center.jpg")!
-            let _ = try! Data(contentsOf: imageURL)
-            print("\(i) finished downloading")
-        }
+	for i in 1...3 {
+		serialQueue.sync {
+			if Thread.isMainThread{
+				print("task running in main thread")
+			} else {
+				print("task running in other thread")
+			}
+			let imageURL = URL(string: "https://upload.wikimedia.org/wikipedia/commons/0/07/Huge_ball_at_Vilnius_center.jpg")!
+			let _ = try! Data(contentsOf: imageURL)
+			print("\(i) finished downloading")
+		}
     }
 }
 
@@ -327,20 +327,20 @@ import PlaygroundSupport
 PlaygroundPage.current.needsIndefiniteExecution = true
 
 var value: Int = 20
-let concurrentQueue = DispatchQueue(label: "com.queue.Concurrent", attributes: .concurrent)
+let concurrentQueue = DispatchQueue(label: "concurrent", attributes: .concurrent)
 
 func doAsyncTaskInConcurrentQueue() {
-        for i in 1...3 {
-            concurrentQueue.async {
-            if Thread.isMainThread{
-                print("task running in main thread")
-            } else {
-                print("task running in other thread")
-            }
-            let imageURL = URL(string: "https://upload.wikimedia.org/wikipedia/commons/0/07/Huge_ball_at_Vilnius_center.jpg")!
-            let _ = try! Data(contentsOf: imageURL)
-            print("\(i) finished downloading")
-        }
+	for i in 1...3 {
+		concurrentQueue.async {
+			if Thread.isMainThread{
+				print("task running in main thread")
+			} else {
+				print("task running in other thread")
+			}
+			let imageURL = URL(string: "https://upload.wikimedia.org/wikipedia/commons/0/07/Huge_ball_at_Vilnius_center.jpg")!
+			let _ = try! Data(contentsOf: imageURL)
+			print("\(i) finished downloading")
+		}
     }
 }
 
@@ -387,19 +387,19 @@ import PlaygroundSupport
 PlaygroundPage.current.needsIndefiniteExecution = true
 
 var value: Int = 20
-let concurrentQueue = DispatchQueue(label: "com.queue.Concurrent", attributes: .concurrent)
+let concurrentQueue = DispatchQueue(label: "concurrent", attributes: .concurrent)
 
 func doSyncTaskInConcurrentQueueQueue() {
-        for i in 1...3 {
-            concurrentQueue.sync {
-            if Thread.isMainThread{
-                print("task running in main thread")
-            } else {
-                print("task running in other thread")
-            }
-            let imageURL = URL(string: "https://upload.wikimedia.org/wikipedia/commons/0/07/Huge_ball_at_Vilnius_center.jpg")!
-            let _ = try! Data(contentsOf: imageURL)
-            print("\(i) finished downloading")
+    for i in 1...3 {
+        concurrentQueue.sync {
+			if Thread.isMainThread{
+				print("task running in main thread")
+			} else {
+				print("task running in other thread")
+			}
+			let imageURL = URL(string: "https://upload.wikimedia.org/wikipedia/commons/0/07/Huge_ball_at_Vilnius_center.jpg")!
+			let _ = try! Data(contentsOf: imageURL)
+			print("\(i) finished downloading")
         }
     }
 }
