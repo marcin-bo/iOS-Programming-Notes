@@ -6,6 +6,9 @@
 2. [TLDR - Dispatch Queues and Main Thread](#tldr_2)
 3. [Dispatch Queues](#dispatch_queues)
 	1. [The Main Queue](#dispatch_main_queue)
+		1. [`DispatchQueue.main.sync`](#dispatch_main_queue_sync)
+			1. [Risk of Deadlocks](#dispatch_main_queue_deadlocks)
+			2. [When `DispatchQueue.main.sync` Makes Sense](#dispatch_main_queue_sync)
 	2. [Global Concurrent Queues](#global_concurrent_queues)
 	3. [Custom Queues](#custom_queues)
 4. [Serial vs. Concurrent Queues](#serial_vs_concurrent)
@@ -73,7 +76,10 @@ customQueue.async { /* Main thread */ }
 DispatchQueue.main.async { /* Main thread */ }
 ```
 
-**Note:**
+### `DispatchQueue.main.sync` <a name="dispatch_main_queue_sync"></a>
+
+#### Risk of Deadlocks  <a name="dispatch_main_queue_deadlocks"></a>
+
 Never call `DispatchQueue.main.sync` on Main Thread - it causes a deadlock.
 
 ```swift
@@ -86,8 +92,10 @@ class ViewController: UIViewController {
 }
 ```
 
+#### When `DispatchQueue.main.sync` Makes Sense <a name="dispatch_main_queue_sync"></a>
+
 `DispatchQueue.main.sync` only makes sense:
-- When you are on a background queue 
+- When you are on a background queue
 - And must pause that background work to immediately read a value or state from the main thread before continuing.
 
 **Example: Reading a UI Property from a Background Thread**  
