@@ -11,9 +11,9 @@
 4. [Serial vs. Concurrent Queues](#serial_vs_concurrent)
 5. [Examples](#examples)
     1. [Serial Queue Executing Task Asynchronously](#example_1)
-    1. [Serial Queue Executing Task Synchronously](#example_2)
-    1. [Concurrent Queue Executing Task Asynchronously](#example_3)
-    1. [Concurrent Queue Executing Task Synchronously](#example_4)
+    2. [Serial Queue Executing Task Synchronously](#example_2)
+    3. [Concurrent Queue Executing Task Asynchronously](#example_3)
+    4. [Concurrent Queue Executing Task Synchronously](#example_4)
 6. [References](#references)
 
 # TLDR - Types of Dispatch Queues <a name="tldr_1"></a>
