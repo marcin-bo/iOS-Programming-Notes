@@ -185,6 +185,19 @@ concurrentQueue.sync { print("started 2"); print("finished 2") } // 2
 // finished 2
 ```
 
+# Serial vs. Concurrent Queues <a name="serial_vs_concurent"></a>
+
+- Every dispatch queue in GCD is FIFO when it comes to **starting** tasks
+	- **Start order is guaranteed.** Tasks always begin executing in the exact order they were submitted to the queue. Task A always starts before Task B, and Task B always starts before Task C.
+- They differ in whether they wait for tasks to **finish**.
+
+|                           | Serial Dispatch Queue                                                   | Concurrent Dispatch Queue                                          |
+| ------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Examples**              | - `DispatchQueue.main`<br>- Default custom queues                       | - `DispatchQueue.global()`<br>- `.concurrent` custom queues        |
+| **Order tasks start**     | **Strictly FIFO**                                                       | **Strictly FIFO**                                                  |
+| **How many run at once?** | **1**<br>- Waits for previous task to finish                            | **Multiple**<br>- Starts next task immediately on another thread   |
+| **Order tasks finish**    | **Predictable** <br>- Strictly FIFO<br>- Completion order is guaranteed | **Unpredictable**<br>- Depends on task length & thread scheduling) |
+
 # Examples <a name="examples"></a>
 
 ## Serial Queue Executing Task Asynchronously <a name="example_1"></a>
