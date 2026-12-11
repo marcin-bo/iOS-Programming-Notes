@@ -12,8 +12,9 @@
 5. [Examples](#examples)
     1. [Serial Queue Executing Task Asynchronously](#example_1)
     2. [Serial Queue Executing Task Synchronously](#example_2)
-    3. [Concurrent Queue Executing Task Asynchronously](#example_3)
-    4. [Concurrent Queue Executing Task Synchronously](#example_4)
+    3. [Serial Queue - Nested `.async` Calls](#example_3)
+    4. [Concurrent Queue Executing Task Asynchronously](#example_4)
+    5. [Concurrent Queue Executing Task Synchronously](#example_5)
 6. [References](#references)
 
 # TLDR - Types of Dispatch Queues <a name="tldr_1"></a>
@@ -317,7 +318,24 @@ Last line in playground 🎉
 - Since the main queue needs to wait until the dispatched block completes, the main thread will be available to process blocks from queues other than the main queue. 
 - Therefore there is a chance of the code executing on the background queue may actually be executing on the main thread since it’s serial queue, all are executed in the order they are added (FIFO).
 
-## Concurrent Queue Executing Task Asynchronously <a name="example_3"></a>
+## Serial Queue - Nested `.async` Calls <a name="example_3"></a>
+
+```swift
+serialQueue.async { 
+  print("1") 
+  serialQueue.async { 
+    print("2") // Added to the BACK of the queue
+  } 
+  print("3") 
+}
+
+// Output: 1, 3, 2
+```
+
+Even though `"2"` appears before `"3"` in your code, calling `serialQueue.async` places `"2"` at the back of the line. 
+Because the current block hasn't finished yet, `"3"` prints before `"2"` gets its turn.
+
+## Concurrent Queue Executing Task Asynchronously <a name="example_4"></a>
 
 **Example:**
 ```swift
@@ -377,7 +395,7 @@ Last line in playground 🎉
 - Order of task differs each time as threads are handled and assigned by the system. 
 - All tasks get executed in parallel.
 
-## Concurrent Queue Executing Task Synchronously <a name="example_4"></a>
+## Concurrent Queue Executing Task Synchronously <a name="example_5"></a>
 
 **Example:**
 ```swift
