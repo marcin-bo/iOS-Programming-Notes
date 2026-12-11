@@ -6,7 +6,9 @@
 2. [Instance Methods and Type Methods](#arc)
     1. [Instance Methods](#instance_methods)
     2. [Type Methods  (`static` & `class`)](#type_methods)
-3. [References](#references)
+	    1. [Type Method Keywords in Classes](#type_method_keywords)
+3. [Methods Behavior Across Types ](#methods_behaviour)
+4. [References](#references)
 
 # What's the Difference Between a Function and a Method? <a name="function_vs_method"></a>
 
@@ -57,6 +59,48 @@ Foo.classMethod()
 - Defined with `static` or `class` keywords:
     - The `class` keyword is used in classes and actors when you want to override the method in a subclass.
     - The `static` keyword is used in enums and structs or in classes and actors when you do want to override the method in a subclass.
+
+### Type Method Keywords in Classes <a name="type_method_keywords"></a>
+
+- **`class func`:** 
+	- Can be overridden in a subclass using `override class func` 
+	- Can be overridden in a subclass using `override static func` to stop further overriding.
+- **`static func`:** 
+	- Implicitly `final`– cannot be overridden in a subclass (trying to use `override` will cause a compiler error).
+
+```swift
+class Service {
+    class func configure() {
+        print("Default service configuration")
+    }
+}
+
+class CustomService: Service {
+    // ✅ Allowed: Subclass overrides the parent's class method
+    override class func configure() {
+        print("Custom service configuration")
+    }
+}
+
+class FinalService: Service {
+    // ✅ Also allowed: Prevents any further subclasses from overriding it
+    override static func configure() {
+        print("Final service configuration")
+    }
+}
+```
+
+# Methods Behavior Across Types <a name="methods_behaviour"></a>
+
+- **Value Types (`struct`, `enum`):** 
+	- Require the `mutating` keyword on methods that modify `self` (e.g., changing a struct's properties or reassigning an enum's case).
+- **Reference Types (`class`):** 
+	- Modify properties freely without `mutating`.
+	- Support `override` on instance methods.
+- **Reference Types with Concurrency Isolation (`actor`):** 
+	- Modify properties freely without `mutating`.
+	- Do not support inheritance.
+	- Isolate mutable state – requiring `await` for external calls unless marked `nonisolated`.
 
 # References <a name="references"></a>
 - [What Is the Difference Between Instance Methods and Type Methods in Swift](https://cocoacasts.com/swift-fundamentals-what-is-the-difference-between-instance-methods-and-type-methods-in-swift)
