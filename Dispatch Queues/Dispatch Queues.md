@@ -2,18 +2,21 @@
 
 # Table of Contents
 
-1. [The Main Queue](#dispatch_main_queue)
-1. [Global Concurrent Queues](#global_concurrent_queues)
-1. [Custom Queues](#custom_queues)
-1. [Examples](#examples)
+1. [TLDR - Types of Dispatch Queues](#tldr_1)
+2. [TLDR - Dispatch Queues and Main Thread](#tldr_2)
+3. [Dispatch Queues](#dispatch_queues)
+	1. [The Main Queue](#dispatch_main_queue)
+	2. [Global Concurrent Queues](#global_concurrent_queues)
+	3. [Custom Queues](#custom_queues)
+4. [Serial vs. Concurrent Queues](#serial_vs_concurrent)
+5. [Examples](#examples)
     1. [Serial Queue Executing Task Asynchronously](#example_1)
     1. [Serial Queue Executing Task Synchronously](#example_2)
     1. [Concurrent Queue Executing Task Asynchronously](#example_3)
     1. [Concurrent Queue Executing Task Synchronously](#example_4)
-1. [References](#references)
+6. [References](#references)
 
-
-# TLDR - Types of Dispatch Queues
+# TLDR - Types of Dispatch Queues <a name="tldr_1"></a>
 
 ```swift
 // -- 1. Main Queue (serial) --
@@ -34,7 +37,7 @@ let concurrentQueue = DispatchQueue(label: "concurrentQueue", attributes: .concu
 concurrentQueue.async { /* ... */ }
 ```
 
-# TLDR - Dispatch Queues and Main Thread
+# TLDR - Dispatch Queues and Main Thread <a name="tldr_2"></a>
 
 ```swift
 // -- 1. Main Queue --
@@ -51,7 +54,8 @@ let customQueue = DispatchQueue(label: "customQueue", target: .main)
 customQueue.async { /* Main thread */ }
 ```
 
-# The Main Queue <a name="dispatch_main_queue"></a>
+# Dispatch Queues <a name="dispatch_queues"></a>
+## The Main Queue <a name="dispatch_main_queue"></a>
 
 - System provided.
 - **Serial**.
@@ -103,7 +107,7 @@ DispatchQueue.global().async {
 }
 ```
 
-# Global Concurrent Queues <a name="global_concurrent_queues"></a>
+## Global Concurrent Queues <a name="global_concurrent_queues"></a>
 
 - System provided.
 - **Concurent**.
@@ -131,7 +135,7 @@ DispatchQueue.global(qos: .userInteractive).async { }
 DispatchQueue.global().sync { /* Main Thread */ }
 ```
     
-# Custom Queues <a name="custom_queues"></a>
+## Custom Queues <a name="custom_queues"></a>
 
 - **Serial or concurrent**.
 - Parameters when creating a custom queue:
@@ -185,7 +189,7 @@ concurrentQueue.sync { print("started 2"); print("finished 2") } // 2
 // finished 2
 ```
 
-# Serial vs. Concurrent Queues <a name="serial_vs_concurent"></a>
+# Serial vs. Concurrent Queues <a name="serial_vs_concurrent"></a>
 
 - Every dispatch queue in GCD is FIFO when it comes to **starting** tasks
 	- **Start order is guaranteed.** Tasks always begin executing in the exact order they were submitted to the queue. Task A always starts before Task B, and Task B always starts before Task C.
