@@ -3,17 +3,22 @@
 # Table Of Contents
 
 1. [What's the Difference Between a Function and a Method?](#function_vs_method)
-1. [Instance Methods and Type Methods](#arc)
+2. [Instance Methods and Type Methods](#arc)
     1. [Instance Methods](#instance_methods)
-    1. [Type Methods](#type_methods)
-1. [References](#references)
+    2. [Type Methods  (`static` & `class`)](#type_methods)
+3. [References](#references)
 
 # What's the Difference Between a Function and a Method? <a name="function_vs_method"></a>
 
-- A method is a **function associated with a type**.
-- Every method is a function.
+- **Function:** A self-contained, reusable block of code that performs a specific task. Functions can be placed in three scopes:
+    - **Global scope:** Declared at the top level of a file (e.g., `print()`).
+    - **Nested scope:** Declared inside the body of another function.
+    - **Type scope (Method):** Declared inside a `class`, `struct`, `actor`, `enum`, `protocol` (as well as inside `extension` blocks for those types).
+- **Method:** Any function declared inside a `class`, `struct`, `actor`, `enum`, `protocol`, or `extension`:
+	- Every **method** is a function
+	- Methods have an implicit `self` parameter referring to the instance or type, whereas global and nested functions do not.
 
-# Instance Methods and Type Methods <a name="function_vs_method"></a>
+# Instance Methods and Type Methods (`static` & `class`) <a name="function_vs_method"></a>
 
 Let's consider the following example:
 
@@ -42,14 +47,14 @@ Foo.classMethod()
 
 ## Instance Methods <a name="instance_methods"></a>
 
-- An instance method can be called on an instance.
-- An instance method cannot be called on a type.
+- Called on an instance (`service.run()`).
+- Cannot be called on a type.
 
 ## Type Methods <a name="type_methods"></a>
 
-- An type method can be called on a type.
-- An type method cannot be called on an instance.
-- Type methods can be defined using `static` and `class` keywords:
+- Called directly on the type (`Service.version()`).
+- Cannot be called on an instance.
+- Defined with `static` or `class` keywords:
     - The `class` keyword is used in classes and actors when you want to override the method in a subclass.
     - The `static` keyword is used in enums and structs or in classes and actors when you do want to override the method in a subclass.
 
