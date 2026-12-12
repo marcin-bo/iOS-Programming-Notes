@@ -33,6 +33,12 @@
 	- A struct is not thread-safe by default. 
 	- Copies are independent, but a `var` shared across threads is still a data race. 
 	- Passing values across isolation boundaries requires `Sendable`.
+- **Storage**: Why "Inline in its owner" + Compiler Choice is Best
+	- In Swift, a struct doesn't have its own independent heap box by default; instead, its bytes live **inline** wherever it is stored:
+		- **Local variable in a function:** Stored inline in the function's stack frame (or optimized straight into CPU registers if small).
+		- **Stored property inside another struct:** Stored inline inside that outer struct's memory.
+		- **Stored property inside a class or actor:** Stored inline inside that class/actor's heap allocation.
+		- **Captured by an escaping closure, boxed in an existential (`any Protocol`), or grown too large:** Moved to a heap allocation (e.g., an existential container's heap buffer or closure capture context).
 
 ### Use structs when...<a name="use-structs"></a>
 - You're modeling **data or values**, where equal values are interchangeable.
