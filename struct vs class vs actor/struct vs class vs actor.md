@@ -1,140 +1,119 @@
-Explore `struct` vs `class` vs `actor` differences in this in-depth article.
+# `struct` vs `class` vs `actor`
 
-# Table of Contents
+## Table of Contents
+1. [Comparison](#comparison)
+2. [Structs](#structs)
+3. [Classes](#classes)
+4. [Actors](#actors)
+5. [Decision guide](#decision-guide)
 
-1. [`struct` vs `class` vs `actor` - Comparison](#comparison)
-1. [Structs](#structs)
-    1. [Use Structures When...](#use_structs)
-1. [Classes](#classes)
-    1. [Use Classes When...](#use_classes)
-1. [Actors](#actors)
-    1. [Use Actors When...](#use_actors)
-    1. [Do Not Use Actors When...](#do_use_actors)
-1. [References](#references)
+## Comparison<a name="comparison"></a>
 
-# `struct` vs `class` vs `actor` - Comparison <a name="comparison"></a>
+|                        | Struct                                                                   | Class                                                                 | Actor                                                                          |
+| ---------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Semantics              | Value                                                                    | Reference                                                             | Reference, isolated                                                            |
+| Inheritance            | ❌                                                                        | ✅                                                                     | ❌                                                                              |
+| Memberwise initializer | ✅                                                                        | ❌                                                                     | ❌                                                                              |
+| `deinit`               | No (Yes for `~Copyable` structs)                                         | ✅                                                                     | ✅                                                                              |
+| Storage                | Inline in its owner; <br>heap if captured or nested inside a heap object | Heap                                                                  | Heap                                                                           |
+| Access from outside    | Direct                                                                   | Direct                                                                | Requires `await` across actors                                                 |
+| Concurrency inside     | None; sharing is by copy                                                 | You must synchronize shared state                                     | Serialized - One task at a time; <br>suspended calls can interleave at `await` |
+| Conforms to            | Any protocol                                                             | `AnyObject` (gives `Identifiable` an automatic `ObjectIdentifier` id) | `Actor` and `AnyObject`                                                        |
+| Can form leaks         | Only through a strong reference held in a stored property or closure     | Through reference cycles                                              | Through reference cycles                                                       |
+## Structs<a name="structs"></a>
+- **Value semantics**: 
+	- Assigning or passing one creates an independent copy.
+- **Copy-on-write (COW)**:
+	- Standard collections such as `Array` and `Dictionary` use **copy-on-write** internally, so copies are cheap until one is mutated. 
+	- This is a property of those types, not automatic for your own structs.
+- **Can form memory leaks**:
+	- A struct can participate in a reference cycle if it holds a strong reference to a class instance, either directly as a stored property or through a closure.
+	- Break such cycles with `weak` or `unowned`.
+- **Not thread-safe by default**: 
+	- A struct is not thread-safe by default. 
+	- Copies are independent, but a `var` shared across threads is still a data race. 
+	- Passing values across isolation boundaries requires `Sendable`.
 
-<table>
-<thead>
-  <tr>
-    <th></th>
-    <th><span style="font-weight:bold">Structs</span></th>
-    <th><span style="font-weight:bold">Classes</span></th>
-    <th><span style="font-weight:bold">Actors</span></th>
-  </tr>
-</thead>
-<tbody>
-  <tr>
-    <td><span style="font-weight:bold">Type</span></td>
-    <td><p style="text-align: center">Value type</p></td>
-    <td><p style="text-align: center">Reference type</p></td>
-    <td><p style="text-align: center">Reference type</p></td>
-  </tr>
-  <tr>
-    <td><span style="font-weight:bold">Inheritance</span></td>
-    <td><p style="text-align: center">❌</p></td>
-    <td><p style="text-align: center">✅</p></td>
-    <td><p style="text-align: center">❌</p></td>
-  </tr>
-  <tr>
-    <td><span style="font-weight:bold">Thread−safety</span></td>
-    <td><p style="text-align: center">✅</p></td>
-    <td><p style="text-align: center">❌</p></td>
-    <td><p style="text-align: center">✅</p></td>
-  </tr>
-  <tr>
-    <td><span style="font-weight:bold">Memberwise Initializer</span><br></td>
-    <td><p style="text-align: center">✅</p></td>
-    <td><p style="text-align: center">❌</p></td>
-    <td><p style="text-align: center">❌</p></td>
-  </tr>
-  <tr>
-    <td><span style="font-weight:bold">Deinitializer</span></td>
-    <td><p style="text-align: center">❌</p></td>
-    <td><p style="text-align: center">✅</p></td>
-    <td><p style="text-align: center">✅</p></td>
-  </tr>
-  <tr>
-    <td><span style="font-weight:bold">Memory allocation</span></td>
-    <td><p style="text-align: center">Stack</p></td>
-    <td><p style="text-align: center">Heap</p></td>
-    <td><p style="text-align: center">Heap</p></td>
-  </tr>
-  <tr>
-    <td><span style="font-weight:bold">External access to public</span><br><span style="font-weight:bold">properties and methods</span></td>
-    <td colspan="2"><div style="text-align: center">direct</div></td>
-    <td><p style="text-align: center">direct, but by using `await`</p></td>
-  </tr>
-  <tr>
-    <td><span style="font-weight:bold">Protocols</span></td>
-    <td></td>
-    <td><p style="text-align: center"><ul style="display: inline-block; text-align: left"><li>conform to the `AnyObject`</li><li>can therefore conform to `Identifiable` without adding an explicit id property</li></ul></p></td>
-    <td><p style="text-align: center"><ul style="display: inline-block; text-align: left"><li>conform to the `AnyObject`</li><li>can therefore conform to `Identifiable` without adding an explicit id property</li><li>conform to the `Actor`</li></ul></p></td>
-  </tr>
-  <tr>
-    <td><span style="font-weight:bold">Method execution</span></td>
-    <td colspan="2"><div style="text-align: center">Can potentially be executing severals methods at a time</div></td>
-    <td><p style="text-align: center">Can execute only one method at a time</p></td>
-  </tr>
-  <tr>
-    <td><p style="font-weight:bold">Other</span></td>
-    <td colspan="3"><p style="text-align: center">Can:<br><ul style="display: inline-block; text-align: left"><li>have initializers</li><li>have properties</li><li>have methods</li><li>have subscripts</li><li>have extensions</li><li>conform to protocols</li></ul></p></td>
-  </tr>
-</tbody>
-</table>
+### Use structs when...<a name="use-structs"></a>
+- You're modeling **data or values**, where equal values are interchangeable.
+- You **don't need** identity (`===`), shared mutation, Objective-C interop, or inheritance.
+- **Apple's guidance:** prefer structs and protocols by default.
 
-# Structs <a name="structs"></a>
+## Classes<a name="classes"></a>
+- **Reference types**:
+	- Multiple owners can share one mutable instance.
+- **Can form memory leaks:**
+	- Through **reference cycles**. 
+	- Break them with `[weak self]` or `unowned`.
+- **Only class for:** inheritance, and Objective-C interop with `NSObject` subclasses (`@objc`).
 
-- It's a value type (along with e.g. arrays, dictionaries, enums and tuples).
-    - Every time you use the struct reference in your code, it is potentially a new struct.
-        - But Swift copy that new struct to a new memory address only if you modify the struct.
-        - It called *copy-on-write* pattern. It's a memory optimization.
-- Structs cannot cause memory leaks.
+### Use classes when...<a name="use-classes"></a>
+- You need **identity** (`===`).
+- **Multiple owners** must observe the same mutable instance.
+- You need **inheritance** or **Objective-C interop**.
+- Mark classes `final` unless you need subclassing. It helps the compiler optimize.
 
-# Use Structures When... <a name="use_structs"></a>
+## Actors<a name="actors"></a>
+- **Isolation:** an actor is a reference type that **isolates** its mutable state. Only one task runs actor-isolated code at a time.
+- **`await` required:** calls from outside the actor must use `await`.
+- **⚠️ Reentrancy:** while an async method is suspended at an `await`, other calls can run on the actor and change its state. Re-check state after every `await`.
+- **`nonisolated`:** opts a member out of isolation. 
+	- Callers use it **without `await`**, but it **cannot touch mutable actor state**. 
+	- Use it for immutable or independent data.
 
-- Apple recommendation: use structures **by default** for storing data and modeling behavior.
-- When you don't need class' features:
-    - You don't need to **control the object's identity** (use the identity operator `===`).
-    - You don't need a **shared mutable state feature**.
-    - You don't need **Objective-C interoperability**.
-    - You don't need **class inheritance**.
-    - You need to **replace class inheritance**:
-        - Protocols and structures can replace class inheritance.
+```swift
+actor Counter {
+    var value = 0
 
-# Classes <a name="classes"></a>
+    func increment() async {
+        let old = value
+        await Task.yield() // Other calls may run here
+        value = old + 1    // `old` may be stale
+    }
+}
+```
 
-- It's a reference type.
-- Classes can cause memory leaks.
+### Use actors when...<a name="use-actors"></a>
+- **Several tasks** read and write the **same mutable state**.
+- The work is **async** and the state is **not tied to the UI**.
 
-## Use Classes When... <a name="use_classes"></a>
+### Don't use actors when...<a name="do-not-use-actors"></a>
+- **Your state is UI-bound.** Use a **`@MainActor` class** instead.
+	- SwiftUI views are main-actor isolated.
+	- `@Observable` is the current approach for observable models.
+	- ⚠️ **Annotate explicitly.** `@Observable` does **not** isolate to `@MainActor` on its own.
 
-- You need to **control the object's identity** (use the identity operator `===`).
-- You need a **shared mutable state feature**.
-- You need **Objective-C interoperability**.
-- You need **class inheritance**.
+```swift
+@MainActor
+@Observable
+final class ProfileModel {
+    var name = ""
+}
+```
 
-# Actors <a name="actors"></a>
+⚠️ **VERIFY** the claim that `@Observable` does not imply `@MainActor` against Apple's Observation documentation. The supporting evidence so far is a Developer Forums thread.
 
-- It's a reference type.
-- Actors can cause memory leaks.
+- **You only need a short, synchronous critical section.** A lock is cheaper, because every actor call is an async hop. `Mutex` is a good fit. ⚠️ **VERIFY** the availability (Synchronization module, Swift 6.0, iOS 18+) against Apple's documentation:
 
-## Use Actors When... <a name="use_actors"></a>
+```swift
+import Synchronization
 
-- You need to use a reference type.
-- You need **thread safety** for shared mutable state.
-    - It eliminates all kinds of race conditions and data races.
+final class Cache: Sendable {
+    private let storage = Mutex<[String: Int]>([:])
 
-## Do Not Use Actors When... <a name="do_use_actors"></a>
+    func set(_ key: String, _ value: Int) {
+        storage.withLock { $0[key] = value }
+    }
+}
+```
 
-- For your SwiftUI data models:
-    - Instead use a class that conforms to the `ObservableObject` protocol. 
-        - If needed, you can optionally also mark that class with `@MainActor` to ensure it does any UI work safely, 
-        - But keep in mind that using `@StateObject` / `@ObservedObject` automatically makes a view’s code run on the main actor. 
-    - If you desperately need to be able to carve off some async work safely:
-        - Create a sibling actor – a separate actor that does not use `@MainActor`, but does not directly update the UI.
+- **You need background work that feeds the UI.** Do the work in a separate actor that is not `@MainActor`, then hand results back to a `@MainActor` model.
 
-# References <a name="references"></a>
-- [Choosing Between Structures and Classes](https://developer.apple.com/documentation/swift/choosing-between-structures-and-classes#Use-Structures-and-Protocols-to-Model-Inheritance-and-Share-Behavior)
-- [What’s the difference between actors, classes, and structs?](https://www.hackingwithswift.com/quick-start/concurrency/whats-the-difference-between-actors-classes-and-structs)
-- [Interview Questions on Struct vs Class vs Actor | iOS Interview Questions | Swift 5.5](https://www.youtube.com/watch?v=4GJBxkkql6o)
+## Decision guide<a name="decision-guide"></a>
+1. **Modeling a value** (data, config, a result)? → **Struct**
+2. **Need identity, shared mutation, or inheritance?** → **Class** (`final` unless you subclass)
+3. **Shared mutable state used from concurrent tasks?** → **Actor**
+4. **Shared UI-bound state?** → **`@MainActor` class**, typically `@Observable`
+5. **Short synchronous critical section?** → **Lock or `Mutex`****
+
+
