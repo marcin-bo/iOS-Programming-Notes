@@ -67,19 +67,25 @@ existential.greet()       // 🟡 Witness table: called through the protocol exi
 
 ## Declaration Context Cheat Sheet
 
-| Declaration                                                       | Initial declaration                                                                   | In an extension                               |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Struct / enum**                                                 | 🟢 Static                                                                             | 🟢 Static                                     |
-| **`final` class** member                                          | 🟢 Static                                                                             | 🟢 Static                                     |
-| **Actor** member                                                  | 🟢 Static (see [Actors](#actors))                                                     | 🟢 Static (see [Actors](#actors))             |
-| **Protocol requirement**                                          | 🟡 Witness table                                                                      | – (requirements can't be added in extensions) |
-| **Protocol extension**: new method (not declared in the protocol) | –<br>                                                                                 | 🟢 Static                                     |
-| **Protocol extension**: default implementation of a requirement   | –                                                                                     | 🟡 Witness table ⚠️                           |
-| **Non-final class**, plain member                                 | 🟡 Table                                                                              | 🟢 Static                                     |
-| **Non-final class**, `@objc` only                                 | 🟡 Table (Swift calls; an ObjC thunk is generated)                                    | 🔴 Message                                    |
-| **Non-final class**, `@objc dynamic`                              | 🔴 Message                                                                            | 🔴 Message                                    |
-| **Non-final class**, `dynamic` only (no `@objc`)                  | 🟡 Swift dynamic replacement (not `objc_msgSend`)                                     | 🟡 Swift dynamic replacement                  |
-| **`NSObject` subclass**                                           | Same as class; members are `@objc` by inference, so `dynamic` alone = `@objc dynamic` | Same as class + ObjC interop                  |
+| Declaration                                                       | Initial declaration                                | In an extension                               |
+| ----------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------- |
+| **Global function** (top level)                                   | 🟢 Static                                          | –                                             |
+| **`static` member** (any type)                                    | 🟢 Static                                          | 🟢 Static                                     |
+| **Struct / enum**                                                 | 🟢 Static                                          | 🟢 Static                                     |
+| **`final` class** member                                          | 🟢 Static                                          | 🟢 Static                                     |
+| **Actor** member                                                  | 🟢 Static (see [Actors](#actors))                  | 🟢 Static (see [Actors](#actors))             |
+| **Protocol requirement**                                          | 🟡 Table (witness table)                           | – (requirements can't be added in extensions) |
+| **Protocol extension**: new method (not declared in the protocol) | –<br>                                              | 🟢 Static                                     |
+| **Protocol extension**: default implementation of a requirement   | –                                                  | 🟡 Table (witness table) ⚠️                   |
+| **Non-final class**, plain member                                 | 🟡 Table                                           | 🟢 Static                                     |
+| **Non-`final` class**, `class` member                             | 🟡 Table (vtable)                                  | 🟢 Static                                     |
+| **Non-final class**, `@objc` only                                 | 🟡 Table (Swift calls; an ObjC thunk is generated) | 🔴 Message                                    |
+| **Non-final class**, `@objc dynamic`                              | 🔴 Message                                         | 🔴 Message                                    |
+| **Non-final class**, `dynamic` only (no `@objc`)                  | 🟡 Swift dynamic replacement (not `objc_msgSend`)  | 🟡 Swift dynamic replacement                  |
+| **`NSObject` subclass**, plain member                             | 🟡 Table (vtable)                                  | 🟢 Static                                     |
+| **`NSObject` subclass**, `@objc dynamic` member                   | 🔴 Message                                         | 🔴 Message                                    |
+| **`NSObject` subclass**, `dynamic` alone                          | 🔴 Message (implicitly `@objc`)                    | 🔴 Message (implicitly `@objc`)               |
+| **Override of an ObjC method** (e.g. `viewDidLoad`)               | 🔴 Message (both Swift & ObjC calls)               | – (cannot override in extensions)             |
 
 > ⚠️ **Most surprising row:** a protocol-extension default for a requirement is **witness table**, even though it is written in an extension.
 
